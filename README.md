@@ -1,6 +1,6 @@
 # AsafOS Frontend
 
-AsafOS is the frontend for [asafos.netlify.app](https://asafos.netlify.app/frontend/), a personal resume/portfolio site built as a tile-based interface.
+AsafOS is the frontend for [asafos.netlify.app](https://asafos.netlify.app/), a personal resume/portfolio site built as a tile-based interface.
 
 Instead of a standard resume page, the site presents experience, education, music, reading, maps, and live integrations as a grid of interactive tiles. The goal is to feel personal and memorable while still functioning as a concise professional snapshot.
 
