@@ -13,7 +13,7 @@ Instead of a standard resume page, the site presents experience, education, musi
 
 ## Live Site
 
-- Website: [https://asafos.netlify.app/frontend/](https://asafos.netlify.app/frontend/)
+- Website: [https://asafos.netlify.app/](https://asafos.netlify.app/)
 
 ## How It Works
 
