@@ -24,12 +24,18 @@
   </head>
 
   <body>
-    <div class="page-loading-overlay" id="page-loading-overlay" aria-hidden="true">
-      <div class="page-loading-card">
-        <div class="page-loading-spinner"></div>
-      </div>
-    </div>
-
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <filter id="matrix-wordmark-outline" color-interpolation-filters="sRGB">
+          <!-- Isolate the purple lettering by its excess red over green. -->
+          <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  4 -4 0 0 0" />
+          <feComposite in2="SourceAlpha" operator="in" />
+          <feGaussianBlur stdDeviation="0.42" />
+          <feComponentTransfer><feFuncA type="linear" slope="2.2" /></feComponentTransfer>
+          <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+    </svg>
     <header
       style="
         margin-top: 5vh;
@@ -54,45 +60,31 @@
       <div class="grid" id="grid">
         <div class="tile large-tile" id="introduction">
           <h1>Asaf Axelrod</h1>
-          <p>
-            I am a former tank commander in the Israeli Defense Forces. After
-            completing my service of 2 years and 8 months, I turned my focus
-            towards personal development and took on the challenge of learning
-            FullStack web development.
-          </p>
-          <p>
-            I worked at Matrix from May 2023 until July 2025 in the Software
-            Products division.
-          </p>
-          <p>
-            I currently am doing a Bachelors in Computer Science at המכללה
-            למינהל (College of Academic Management) in Rishon LeTzion, Israel.
-          </p>
+          <div class="intro-copy">
+            <p>After serving two years and eight months as a tank commander in the Israeli Defense Forces, I studied full-stack web development.</p>
+            <p>I worked in the Software Products division at Matrix from May 2023 to July 2025.</p>
+            <p>I’m now studying for a bachelor’s degree in computer science at <bdi lang="he">המכללה למינהל</bdi> (College of Academic Management) in Rishon LeTzion, Israel.</p>
+          </div>
         </div>
 
-        <div class="tile education-tile">
-          <h1>B.Sc. Comp. Sci.</h1>
-          <a target="_blank" rel="noreferrer" href="https://www.colman.ac.il/" class="tile-link-focus image-link">
-            <img id="colman-img" src="./assets/COLMAN.png" alt="College logo" />
+        <div class="tile profile-card">
+          <a target="_blank" rel="noreferrer" href="https://www.colman.ac.il/">
+            <span class="profile-logo"><img src="./assets/COLMAN.png" alt="College of Management" /></span>
+            <h2>B.Sc. Computer Science</h2>
           </a>
         </div>
 
-        <div class="tile" id="employment">
-          <div>
-            <h1>Former</h1>
-            <h1>Employment</h1>
-          </div>
-          <div id="work-pictures">
-            <a target="_blank" href="https://www.matrix-globalservices.com/">
-              <img id="matrix-img" src="./assets/MATRIX.png" alt="Matrix Image" />
-            </a>
-          </div>
+        <div class="tile profile-card" id="employment">
+          <a target="_blank" rel="noreferrer" href="https://www.matrix-globalservices.com/">
+            <span class="profile-logo"><img src="./assets/MATRIX.png" alt="Matrix" /></span>
+            <h2>Former Employment</h2>
+          </a>
         </div>
 
-        <div class="tile education-tile">
-          <h1>FullStack</h1>
-          <a target="_blank" rel="noreferrer" href="https://www.cyberpro-israel.co.il/" class="tile-link-focus image-link">
-            <img id="cyberpro-img" src="./assets/CYBERPRO.svg" alt="CyberPro logo" />
+        <div class="tile profile-card">
+          <a target="_blank" rel="noreferrer" href="https://www.cyberpro-israel.co.il/">
+            <span class="profile-logo"><img src="./assets/CYBERPRO.svg" alt="CyberPro Israel" /></span>
+            <h2>Lohamim LeHighTech</h2>
           </a>
         </div>
 
@@ -112,13 +104,14 @@
               </defs>
               <line id="github-activity-axis" class="github-activity-axis"></line>
               <path id="github-activity-area" class="github-activity-area"></path>
-              <path id="github-activity-line" class="github-activity-line"></path>
+              <path id="github-activity-line" class="github-activity-line" d="M 2 98 H 98"></path>
             </svg>
           </div>
           <div class="github-information">
             <div class="github-info1">
               <a target="_blank" rel="noreferrer" href="https://github.com/AxelrodAsaf/" class="tile-link-focus github-link" id="github-link" aria-label="Open GitHub profile">
-                <i class="selection fa-brands fa-github github-logo" id="github-avatar"></i>
+                <i class="selection fa-brands fa-github github-logo" id="github-avatar" aria-hidden="true"></i>
+                <span>GitHub</span>
               </a>
             </div>
             <div class="github-info2">
@@ -135,7 +128,7 @@
           </a>
         </div>
 
-        <div class="tile" id="goodreads-current-tile" hidden>
+        <div class="tile" id="goodreads-current-tile" aria-busy="true">
           <div class="goodreads-current-header">Currently Reading</div>
           <a
             target="_blank"
@@ -185,7 +178,7 @@
           </div>
         </div>
 
-        <div class="spotify-tile tile long-tile" id="spotify-songs-tile" hidden>
+        <div class="spotify-tile tile long-tile" id="spotify-songs-tile" aria-busy="true">
           <a target="_blank" rel="noreferrer" href="https://www.spotify.com/" class="tile-link-focus spotify-art-link" id="spotify-art-link">
             <img id="spotify-album-art" src="./assets/SPOTIFY.png" alt="Album Cover" />
           </a>
@@ -209,24 +202,23 @@
                 <h5 class="spotify-song-artist">J. Cole</h5>
               </div>
             </a>
-            <div class="spacing-div-dont-delete"></div>
           </div>
         </div>
 
-        <div class="tile long-tile map-tile" id="map-seattle-tile" hidden>
+        <div class="tile long-tile map-tile" id="map-seattle-tile" aria-busy="true">
           <div class="map-frame">
             <div class="map-canvas" id="map-seattle"></div>
             <div class="map-label"><strong>Bellevue</strong></div>
           </div>
         </div>
-        <div class="tile long-tile map-tile" id="map-herzliya-tile" hidden>
+        <div class="tile long-tile map-tile" id="map-herzliya-tile" aria-busy="true">
           <div class="map-frame">
             <div class="map-canvas" id="map-herzliya"></div>
             <div class="map-label"><strong>Herzliya</strong></div>
           </div>
         </div>
 
-        <div class="tile large-tile" id="strava-tile" hidden>
+        <div class="tile large-tile" id="strava-tile" aria-busy="true">
           <div class="strava-map" id="strava-map"></div>
           <a
             target="_blank"
@@ -254,7 +246,7 @@
           </div>
         </div>
 
-  <div class="tile large-tile" id="strava-activity-tile" hidden>
+  <div class="tile large-tile" id="strava-activity-tile" aria-busy="true">
     <div class="strava-activity-chart-shell">
       <span class="strava-activity-hr-label">HR</span>
       <svg
@@ -309,8 +301,8 @@
           </div>
         </div>
 
-        <div id="spotify-songs-list" class="spotify-tile tile large-tile" hidden>
-          <div class="spotify-songs-header">
+        <div id="spotify-songs-list" class="spotify-tile tile large-tile" aria-busy="true">
+          <div class="spotify-list-header">
             <h3 id="spotify-songs-header-text">Recently Played Songs</h3>
             <i class="fa-brands fa-spotify" id="spotify-songs-list-logo"></i>
           </div>
@@ -321,7 +313,7 @@
           </div>
         </div>
 
-        <div class="tile large-tile" id="goodreads-ratings-tile" hidden>
+        <div class="tile large-tile" id="goodreads-ratings-tile" aria-busy="true">
           <div class="goodreads-ratings-header">
             <h3>Recent Goodreads Ratings</h3>
           </div>
@@ -332,8 +324,8 @@
           </div>
         </div>
 
-        <div class="spotify-tile tile tall-tile" id="spotify-artists-tile" hidden>
-          <div class="spotify-artists-header">
+        <div class="spotify-tile tile tall-tile" id="spotify-artists-tile" aria-busy="true">
+          <div class="spotify-list-header">
             <h3 id="spotify-artists-header-text">Top Artists</h3>
             <i class="fa-brands fa-spotify" id="spotify-artists-logo"></i>
           </div>
@@ -368,7 +360,7 @@
           src="https://glzwizzlv.bynetcdn.com/glglz_mp3?awCollectionId=misc&awEpisodeId=glglz"
         ></audio>
 
-        <div id="news-list" class="news-tile tile long-tile" hidden>
+        <div id="news-list" class="news-tile tile long-tile" aria-busy="true">
           <div class="news-header">
             <h3 id="news-header-text">Recent News - N12</h3>
           </div>
@@ -383,8 +375,16 @@
 
     <footer>
       <div class="footer" id="footer">
-        <h5>Asaf Axelrod 2023-26</h5>
+        <h5>Asaf <button type="button" id="admin-trigger" aria-label="Open admin panel" aria-haspopup="dialog" tabindex="-1">A</button>xelrod 2023-26</h5>
       </div>
     </footer>
+    <dialog id="admin-panel" aria-labelledby="admin-title">
+      <form method="dialog"><button autofocus>Back</button></form>
+      <h1 id="admin-title">APIs and widgets</h1>
+      <table>
+        <thead><tr><th scope="col">Request</th><th scope="col">Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </dialog>
   </body>
 </html>

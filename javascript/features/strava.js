@@ -183,7 +183,9 @@ const buildChartGeometry = (points) => {
 export const updateStravaActivityTile = (activity) => {
   const tile = document.getElementById("strava-activity-tile");
 
-  if (!tile || !activity || !Array.isArray(activity.chartPoints) || activity.chartPoints.length === 0) {
+  if (!tile) return;
+  if (!Array.isArray(activity?.chartPoints) || activity.chartPoints.length === 0) {
+    tile.hidden = true;
     return;
   }
 

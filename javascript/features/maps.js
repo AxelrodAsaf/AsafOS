@@ -12,7 +12,9 @@ export const createTileLayer = (mapConfig, isDarkMode) => {
   const config = mapConfig ?? defaultConfig;
   let tileUrlTemplate = config.tileUrlTemplate ?? defaultConfig.tileUrlTemplate;
 
-  if (config.provider === "stadia") {
+  const nativeDark = config.provider === "stadia" &&
+    ["alidade_smooth", "alidade_smooth_dark"].includes(config.style ?? "alidade_smooth");
+  if (nativeDark) {
     const currentStyle = config.style ?? "alidade_smooth";
     const nextStyle = isDarkMode
       ? currentStyle.replace("_dark", "") + "_dark"
@@ -26,6 +28,7 @@ export const createTileLayer = (mapConfig, isDarkMode) => {
 
   return window.L.tileLayer(tileUrlTemplate, {
     attribution: config.attribution ?? defaultConfig.attribution,
+    className: isDarkMode && !nativeDark ? "dark-map-tiles" : "",
     maxZoom: 20
   });
 };

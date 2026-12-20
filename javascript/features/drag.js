@@ -95,7 +95,7 @@ const packLayout = (tiles, columns, forcedPlacement = null) => {
   }
 
   tiles.forEach((tile) => {
-    if (forcedPlacement && tile.id === forcedPlacement.id) {
+    if (tile.element.hidden || (forcedPlacement && tile.id === forcedPlacement.id)) {
       return;
     }
 
@@ -179,6 +179,19 @@ export const initializeTileDrag = () => {
   let resizeTimeoutId = null;
 
   applyLayout(tileRegistry, currentLayout);
+
+  const repackVisibleTiles = () => {
+    if (dragState) return;
+    currentLayout = packLayout(tileOrder.map((id) => tileRegistry.get(id)), columns);
+    applyLayout(tileRegistry, currentLayout);
+    queueTileReflow();
+  };
+
+  // An empty or unavailable feed can disappear while other tiles are already usable.
+  const visibilityObserver = new MutationObserver(repackVisibleTiles);
+  visibleTiles.forEach((tile) => {
+    visibilityObserver.observe(tile, { attributes: true, attributeFilter: ["hidden"] });
+  });
 
   const clearPendingDrag = () => {
     pendingDrag = null;
@@ -265,9 +278,8 @@ export const initializeTileDrag = () => {
     tile.style.transform = "";
 
     tileOrder = sortTileIdsByLayout(currentLayout);
-    applyLayout(tileRegistry, currentLayout);
-    queueTileReflow();
     dragState = null;
+    repackVisibleTiles();
     suppressClick = true;
 
     tileRegistry.get(id).element = tile;
@@ -337,7 +349,7 @@ export const initializeTileDrag = () => {
 
     const tile = target.closest(".tile");
 
-    if (!(tile instanceof HTMLElement) || !grid.contains(tile) || tile.hidden) {
+    if (!(tile instanceof HTMLElement) || !grid.contains(tile) || tile.hidden || tile.hasAttribute("aria-busy")) {
       return;
     }
 
@@ -390,12 +402,7 @@ export const initializeTileDrag = () => {
 
       columns = nextColumns;
       rememberTilePositions();
-      currentLayout = packLayout(
-        tileOrder.map((id) => tileRegistry.get(id)),
-        columns
-      );
-      applyLayout(tileRegistry, currentLayout);
-      queueTileReflow();
+      repackVisibleTiles();
     }, 60);
   });
 };

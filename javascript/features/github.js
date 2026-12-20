@@ -1,3 +1,5 @@
+import { fetchApi } from "../services/api.js";
+
 const githubUsername = "AxelrodAsaf";
 
 const buildLast7Days = () => {
@@ -91,32 +93,23 @@ const updateGitHubActivityChart = (events, repos) => {
 };
 
 export const updateGitHubCard = async () => {
-  const [profileResponse, eventsResponse, reposResponse] = await Promise.all([
-    fetch(`https://api.github.com/users/${githubUsername}`),
-    fetch(`https://api.github.com/users/${githubUsername}/events/public?per_page=100`),
-    fetch(`https://api.github.com/users/${githubUsername}/repos?per_page=100&sort=pushed`)
+  const base = `https://api.github.com/users/${githubUsername}`;
+  await Promise.all([
+    fetchApi("GitHub profile", base).catch(() => null).then(profile => {
+      for (const [id, label, count] of [
+        ["github-followers", "Followers", profile?.followers],
+        ["github-following", "Following", profile?.following],
+        ["github-repos", "Repos", profile?.public_repos]
+      ]) {
+        document.getElementById(id).textContent = Number.isInteger(count) ? `${label}: ${count}` : "";
+      }
+    }),
+    Promise.all([
+      fetchApi("GitHub events", `${base}/events/public?per_page=100`).catch(() => []),
+      fetchApi("GitHub repositories", `${base}/repos?per_page=100&sort=pushed`).catch(() => [])
+    ]).then(([events, repos]) => updateGitHubActivityChart(
+      Array.isArray(events) ? events : [],
+      Array.isArray(repos) ? repos : []
+    ))
   ]);
-
-  if (!profileResponse.ok) {
-    throw new Error(`GitHub request failed with ${profileResponse.status}`);
-  }
-
-  const profile = await profileResponse.json();
-  const events = eventsResponse.ok ? await eventsResponse.json() : [];
-  const repos = reposResponse.ok ? await reposResponse.json() : [];
-
-  document.getElementById("github-followers").textContent =
-    `Followers: ${profile.followers}`;
-  document.getElementById("github-following").textContent =
-    `Following: ${profile.following}`;
-  document.getElementById("github-repos").textContent =
-    `Repos: ${profile.public_repos}`;
-
-  document.getElementById("github-link").href =
-    profile.html_url ?? `https://github.com/${githubUsername}/`;
-
-  updateGitHubActivityChart(
-    Array.isArray(events) ? events : [],
-    Array.isArray(repos) ? repos : []
-  );
 };

@@ -1,11 +1,14 @@
-export const hideLoadingOverlay = () => {
-  const overlay = document.getElementById("page-loading-overlay");
+import { queueTileReflow } from "../layout/reflow.js";
 
-  if (!overlay) {
-    return;
+export const loadTiles = async (ids, load) => {
+  const tiles = ids.map((id) => document.getElementById(id));
+  try {
+    await load();
+  } catch (error) {
+    console.warn(`Could not load ${ids.join(", ")}`, error);
+    tiles.forEach((tile) => { tile.hidden = true; });
+  } finally {
+    tiles.forEach((tile) => tile.removeAttribute("aria-busy"));
+    queueTileReflow();
   }
-
-  window.setTimeout(() => {
-    overlay.classList.add("is-hidden");
-  }, 200);
 };

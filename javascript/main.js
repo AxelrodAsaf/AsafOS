@@ -1,14 +1,7 @@
-import {
-  backendBaseUrl,
-  defaultResumePdfUrl,
-  themeStorageKey
-} from "./config.js";
-import {
-  fetchJson,
-  fetchWithFallback,
-  loadConfig
-} from "./services/api.js";
-import { initializeTileReflow, queueTileReflow } from "./layout/reflow.js";
+import { defaultResumePdfUrl } from "./config.js";
+import { fetchBackend, fetchGoodreadsWidgets } from "./services/api.js";
+import { initializeAdmin } from "./features/admin.js";
+import { initializeTileReflow } from "./layout/reflow.js";
 import { updateGitHubCard } from "./features/github.js";
 import {
   updateSpotifyArtists,
@@ -29,72 +22,85 @@ import {
 import { initializeTheme } from "./features/theme.js";
 import { initializeCarousel } from "./features/gallery.js";
 import { initializeAudioPlayer } from "./features/audio.js";
-import { hideLoadingOverlay } from "./features/loading.js";
+import { loadTiles } from "./features/loading.js";
 import { initializeAutoScroll } from "./features/autoscroll.js";
 import { initializeTileDrag } from "./features/drag.js";
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
+  const maps = [];
+  let mapConfig;
+  const isDark = () => document.body.classList.contains("dark");
+
+  initializeAdmin();
+  initializeTheme(maps, () => mapConfig);
+  initializeCarousel();
+  initializeAudioPlayer();
+  updateResumeTile(defaultResumePdfUrl);
   initializeTileReflow();
+  initializeTileDrag();
 
-  try {
-    const [config, songs, artists, articles, latestRun, latestActivity, goodreads] =
-      await Promise.all([
-        loadConfig(),
-        fetchWithFallback(
-          `${backendBaseUrl}/api/spotify/recent-songs?limit=50`,
-          "./recentSongs.json"
-        ),
-        fetchWithFallback(
-          `${backendBaseUrl}/api/spotify/top-artists?limit=20`,
-          "./topArtists.json"
-        ),
-        fetchWithFallback(
-          `${backendBaseUrl}/api/news/n12`,
-          "./newsArticles.json"
-        ),
-        fetchJson(`${backendBaseUrl}/api/strava/latest-run`).catch(() => null),
-        fetchJson(`${backendBaseUrl}/api/strava/latest-non-run`).catch(() => null),
-        fetchJson(`${backendBaseUrl}/api/goodreads?limit=25`).catch(() => null)
-      ]);
+  const config = fetchBackend("Site configuration", "/api/config").catch(() => null);
 
-    const isDarkMode =
-      (localStorage.getItem(themeStorageKey) ?? "light") === "dark";
-    const mapConfig = config?.map ?? null;
-    const stravaMap = updateStravaTile(latestRun, mapConfig, isDarkMode);
-    const maps = [
-      buildMap("map-seattle", [47.6252, -122.2021], 9.5, mapConfig, isDarkMode),
-      buildMap("map-herzliya", [32.1663, 34.8436], 11.5, mapConfig, isDarkMode),
-      stravaMap
-    ];
-
-    initializeTheme(maps, mapConfig);
-    initializeCarousel();
-    initializeAudioPlayer();
-    updateStravaActivityTile(latestActivity);
-
-    if (songs.length > 0) {
-      updateSpotifyHero(songs[0]);
-      updateSpotifySongsList(songs);
+  loadTiles(["map-seattle-tile", "map-herzliya-tile"], async () => {
+    const settings = await config;
+    if (settings?.resumePdfUrl) updateResumeTile(settings.resumePdfUrl);
+    mapConfig = settings?.map;
+    for (const [id, coords, zoom] of [
+      ["map-seattle", [47.6252, -122.2021], 9.5],
+      ["map-herzliya", [32.1663, 34.8436], 11.5]
+    ]) {
+      const map = buildMap(id, coords, zoom, mapConfig, isDark());
+      if (map) maps.push(map);
+      else document.getElementById(`${id}-tile`).hidden = true;
     }
+  });
 
-    updateSpotifyArtists(artists);
-    updateGoodreadsCurrentBook(goodreads?.currentBook ?? null);
-    updateGoodreadsRatedBooks(goodreads?.ratedBooks ?? []);
-    updateNews(articles);
-    updateResumeTile(config?.resumePdfUrl ?? defaultResumePdfUrl);
+  loadTiles(["spotify-songs-tile", "spotify-songs-list"], async () => {
+    const songs = await fetchBackend("Spotify recent songs", "/api/spotify/recent-songs?limit=50", "./recentSongs.json");
+    if (!songs.length) {
+      document.getElementById("spotify-songs-tile").hidden = true;
+      document.getElementById("spotify-songs-list").hidden = true;
+      return;
+    }
+    updateSpotifyHero(songs[0]);
+    updateSpotifySongsList(songs);
     initializeAutoScroll("spotify-songs-scroll-container", 0.3);
-    initializeAutoScroll("news-scroll-container", 0.25);
+  });
+
+  loadTiles(["spotify-artists-tile"], async () => {
+    updateSpotifyArtists(await fetchBackend("Spotify top artists", "/api/spotify/top-artists?limit=20", "./topArtists.json"));
     initializeAutoScroll("spotify-artists-container", 0.22);
+  });
+
+  loadTiles(["news-list"], async () => {
+    updateNews(await fetchBackend("N12 news", "/api/news/n12", "./newsArticles.json"));
+    initializeAutoScroll("news-scroll-container", 0.25);
+  });
+
+  loadTiles(["goodreads-current-tile"], async () => {
+    const books = await fetchGoodreadsWidgets("currently-reading");
+    updateGoodreadsCurrentBook(books?.currentBook);
+  });
+
+  loadTiles(["goodreads-ratings-tile"], async () => {
+    const books = await fetchGoodreadsWidgets("read");
+    updateGoodreadsRatedBooks(books?.ratedBooks);
     initializeAutoScroll("goodreads-ratings-scroll-container", 0.24);
-    await updateGitHubCard();
-    initializeTileDrag();
-    queueTileReflow();
-  } catch (error) {
-    console.error("Failed to initialize old-style UI:", error);
-  } finally {
-    window.requestAnimationFrame(() => {
-      hideLoadingOverlay();
-      queueTileReflow();
-    });
-  }
+  });
+
+  loadTiles(["strava-tile"], async () => {
+    const [run, settings] = await Promise.all([
+      fetchBackend("Strava latest run", "/api/strava/latest-run"), config
+    ]);
+    const map = updateStravaTile(run, settings?.map, isDark());
+    if (map) maps.push(map);
+    else document.getElementById("strava-tile").hidden = true;
+  });
+
+  loadTiles(["strava-activity-tile"], async () => {
+    const activity = await fetchBackend("Strava latest activity", "/api/strava/latest-non-run");
+    updateStravaActivityTile(activity);
+  });
+
+  updateGitHubCard();
 });

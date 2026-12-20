@@ -8,7 +8,7 @@ export const updateGoodreadsCurrentBook = (book) => {
     return;
   }
 
-  if (!book || !book.title || !book.imageUrl) {
+  if (!book || !book.title || !book.imageUrl || !book.author) {
     tile.hidden = true;
     return;
   }
@@ -37,7 +37,7 @@ export const updateGoodreadsRatedBooks = (books) => {
   }
 
   const validBooks = (books ?? []).filter(
-    (book) => book?.title && book?.imageUrl && book?.author
+    (book) => book?.title && book?.imageUrl && book?.author && Number.isInteger(book.rating) && book.rating >= 1 && book.rating <= 5
   );
 
   if (validBooks.length === 0) {
@@ -51,18 +51,27 @@ export const updateGoodreadsRatedBooks = (books) => {
 
   validBooks.forEach((book) => {
     const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>
-        <a href="${book.link}" target="_blank" rel="noreferrer">
-          <img src="${book.imageUrl}" alt="${book.title}">
-        </a>
-      </td>
-      <td>
-        <a href="${book.link}" target="_blank" rel="noreferrer" class="goodreads-book-title">${book.title}</a>
-        <div class="goodreads-book-author">${book.author}</div>
-        <div class="goodreads-book-rating">${renderRatingStars(book.rating)}</div>
-      </td>
-    `;
+    const link = document.createElement("a");
+    link.href = book.link || defaultGoodreadsProfileUrl;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    const title = link.cloneNode(false);
+    title.className = "goodreads-book-title";
+    title.textContent = book.title;
+
+    const cover = new Image();
+    cover.src = book.imageUrl;
+    cover.alt = book.title;
+    link.append(cover);
+    row.insertCell().append(link);
+
+    const author = document.createElement("div");
+    author.className = "goodreads-book-author";
+    author.textContent = book.author;
+    const rating = document.createElement("div");
+    rating.className = "goodreads-book-rating";
+    rating.textContent = renderRatingStars(book.rating);
+    row.insertCell().append(title, author, rating);
     tableBody.appendChild(row);
   });
 };

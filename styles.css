@@ -2,16 +2,6 @@
   --unit: 10rem;
   --grid-gap: 20px;
   --carousel-dot-color: #ffffff;
-  --tall-unit-height: calc((var(--unit) * 2) + var(--grid-gap));
-  --tall-unit-width: var(--unit);
-  --long-unit-height: var(--unit);
-  --long-unit-width: calc((var(--unit) * 2) + var(--grid-gap));
-  --large-unit-height: calc((var(--unit) * 2) + var(--grid-gap));
-  --large-unit-width: calc((var(--unit) * 2) + var(--grid-gap));
-  --large-long-unit-height: calc((var(--unit) * 3));
-  --large-long-unit-width: calc((var(--unit) * 2));
-  --mini-unit-height: calc(var(--unit) / 2);
-  --mini-unit-width: calc(var(--unit) / 2);
   --title-gradient: linear-gradient(to right, #ffb6c1, #87cefa);
   --galgalatz-title-gradient: linear-gradient(-120deg, #ffd61c, #51305f);
   --galgalatz-purple: #51405f;
@@ -64,69 +54,81 @@ body {
   display: none !important;
 }
 
-.page-loading-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: rgba(245, 245, 245, 0.72);
-  backdrop-filter: blur(6px);
-  transition: opacity 240ms ease, visibility 240ms ease;
+.tile[aria-busy="true"] {
+  position: relative;
 }
 
-.dark .page-loading-overlay {
-  background: rgba(29, 29, 29, 0.72);
-}
-
-.page-loading-overlay.is-hidden {
-  opacity: 0;
+.tile[aria-busy="true"] > * {
   visibility: hidden;
-  pointer-events: none;
 }
 
-.page-loading-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.2rem;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--main-text-color);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
-}
-
-.dark .page-loading-card {
-  background: rgba(44, 44, 46, 0.88);
-}
-
-.page-loading-spinner {
-  width: 2rem;
-  height: 2rem;
-  border: 3px solid rgba(0, 0, 0, 0.14);
-  border-top-color: #5e7df4;
+.tile[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 1.6rem;
+  width: 1.6rem;
+  border: 3px solid var(--tertiary-text-color);
+  border-top-color: var(--main-text-color);
   border-radius: 50%;
-  animation: pageLoadingSpin 0.8s linear infinite;
+  animation: tile-spin 0.8s linear infinite;
 }
 
-.dark .page-loading-spinner {
-  border-color: rgba(255, 255, 255, 0.16);
-  border-top-color: #8a43d0;
+@keyframes tile-spin {
+  to { transform: rotate(360deg); }
 }
 
-.page-loading-text {
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+@media (prefers-reduced-motion: reduce) {
+  .tile[aria-busy="true"]::before { animation: none; }
 }
 
-@keyframes pageLoadingSpin {
-  to {
-    transform: rotate(360deg);
-  }
+#admin-trigger {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: default;
 }
+
+#admin-trigger:focus-visible { outline: 2px solid currentColor; }
+
+#admin-panel {
+  box-sizing: border-box;
+  width: min(46rem, calc(100% - 2rem));
+  max-height: 85vh;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 0;
+  border-radius: 20px;
+  background: var(--tile-background-color);
+  color: var(--main-text-color);
+  box-shadow: 0 12px 50px rgb(0 0 0 / 22%);
+}
+
+#admin-panel::backdrop { background: rgb(0 0 0 / 48%); }
+#admin-panel h1 { margin-bottom: 0; }
+#admin-panel p { margin: .5rem 0 1.25rem; }
+#admin-panel button {
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  background: transparent;
+  color: inherit;
+  padding: .4rem .8rem;
+  cursor: pointer;
+}
+#admin-panel table { width: 100%; border-collapse: collapse; }
+#admin-panel th, #admin-panel td {
+  padding: .65rem .35rem;
+  text-align: left;
+  border-bottom: 1px solid var(--tertiary-text-color);
+  overflow-wrap: anywhere;
+}
+#admin-panel small { display: block; margin-top: .2rem; font-weight: normal; }
+#admin-panel [data-status] { font-weight: 700; }
+#admin-panel [data-status="success"] { color: #176a43; }
+#admin-panel [data-status="fail"] { color: #a12f35; }
+.dark #admin-panel [data-status="success"] { color: #81dda6; }
+.dark #admin-panel [data-status="fail"] { color: #ff999d; }
 
 header {
   height: 0;
@@ -140,8 +142,7 @@ main {
   margin-top: 3vh;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 32px;
-  padding-right: 32px;
+  padding-inline: min(32px, 3vw);
   box-sizing: border-box;
   display: flex;
   justify-content: center;
@@ -162,6 +163,7 @@ button {
 }
 
 .grid {
+  flex: none;
   display: grid;
   position: relative;
   justify-content: center;
@@ -265,8 +267,11 @@ button {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: var(--unit);
-  height: var(--unit);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
   will-change: transform;
 }
@@ -291,29 +296,21 @@ button {
 .long-tile {
   grid-row: span 1;
   grid-column: span 2;
-  height: var(--long-unit-height);
-  width: var(--long-unit-width);
 }
 
 .tall-tile {
   grid-row: span 2;
   grid-column: span 1;
-  height: var(--tall-unit-height);
-  width: var(--tall-unit-width);
 }
 
 .large-tile {
   grid-row: span 2;
   grid-column: span 2;
-  height: var(--large-unit-height);
-  width: var(--large-unit-width);
 }
 
 .large-long-tile {
   grid-row: span 3;
   grid-column: span 2;
-  height: var(--large-long-unit-height);
-  width: var(--large-long-unit-width);
 }
 
 .tile-placeholder {
@@ -330,33 +327,82 @@ button {
 }
 
 #introduction {
-  display: flex;
+  box-sizing: border-box;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  font-size: 15px;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.45rem);
+  text-align: start;
+  container-type: inline-size;
+}
+
+#introduction h1, .profile-card h2 {
+  width: fit-content;
+  max-width: 100%;
+  background-image: var(--title-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -.025em;
+}
+
+#introduction h1 { font-size: clamp(1.5rem, 9cqi, 1.8rem); }
+
+.intro-copy {
+  display: grid;
+  gap: .65em;
+  font-size: clamp(.82rem, 4.8cqi, .92rem);
+}
+
+.intro-copy p {
+  margin: 0;
+  line-height: 1.45;
+  text-wrap: pretty;
+  font-weight: 400;
+}
+
+.profile-card > a {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 2.3em;
+  gap: .65rem;
+  padding: .82rem;
   width: 100%;
   height: 100%;
+  font-size: 1.04rem;
 }
 
-#introduction h1,
-.education-tile h1,
-#employment h1 {
-  background-image: var(--title-gradient);
-  -webkit-background-clip: text;
-  -moz-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.profile-card a:focus-visible { outline-offset: -5px; }
+
+.profile-card h2 {
+  align-self: start;
+  font-size: inherit;
+  text-wrap: balance;
 }
 
-#introduction h1 {
-  font-size: 25px;
+.profile-logo {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: .7rem;
+  padding: .5rem .65rem;
 }
 
-#introduction p {
-  color: var(--main-text-color);
-  margin: 15px;
-  text-align: center;
+.profile-logo img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+@media (max-width: 355px) {
+  :root { --unit: calc((100vw - 2rem) / 2); --grid-gap: .65rem; }
+  #introduction { gap: .45rem; padding: .8rem; }
+  .profile-card > a { padding: .65rem; font-size: .94rem; }
 }
 
 .carousel-container,
@@ -428,6 +474,8 @@ button {
 
 .github-link {
   display: inline-flex;
+  flex-direction: column;
+  gap: .3rem;
   justify-content: center;
   align-items: center;
 }
@@ -474,55 +522,17 @@ button {
   vector-effect: non-scaling-stroke;
 }
 
-.education-tile {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  align-items: center;
-  font-size: 10px;
+/* Keep the route and markers in their original colors. */
+.dark .dark-map-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(.86) saturate(.7);
 }
 
-.image-link {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.dark .leaflet-container {
+  background-color: #22272b;
 }
 
-#cyberpro-img {
-  width: 90%;
-}
-
-#colman-img {
-  width: 60%;
-}
-
-#employment {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  font-size: 10px;
-}
-
-#work-pictures {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-#work-pictures a img {
-  width: 70%;
-  max-width: 100%;
-}
-
-#work-pictures a {
-  width: 100%;
-  display: flex;
-  justify-content: center;
+.dark #employment img {
+  filter: url(#matrix-wordmark-outline);
 }
 
 .leaflet-control-container {
@@ -564,19 +574,72 @@ button {
 }
 
 #resume-tile {
-  width: 100%;
-  background: linear-gradient(145deg, #5e7df4, #8a43d0);
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: center;
-  position: relative;
-  overflow: hidden;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: .65rem;
+  padding: 0 .7rem 0 1.2rem;
+  color: #30224e;
+  background: linear-gradient(115deg, #f4edff, #c4b7ed);
 }
 
 .dark #resume-tile {
-  background: linear-gradient(145deg, #3a426c, #4b2c63);
+  color: #f6f0ff;
+  background: linear-gradient(115deg, #302640, #554571);
+}
+
+.resume-actions {
+  align-self: center;
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+
+.resume-actions h3 {
+  margin: 0;
+  font: 500 2.1rem/1 Georgia, serif;
+  letter-spacing: -.04em;
+}
+
+.resume-download-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .55rem .75rem;
+  border-radius: 2rem;
+  background: #443366;
+  color: white;
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.dark .resume-download-link {
+  background: #e7ddfa;
+  color: #33244a;
+}
+
+.resume-download-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  outline-color: var(--main-text-color);
+}
+
+.resume-preview-shell {
+  overflow: hidden;
+  min-width: 0;
+  align-self: start;
+  margin-top: 1rem;
+  transform: rotate(2deg);
+  transform-origin: top center;
+  background: white;
+  box-shadow: 0 3px 14px #26134133;
+}
+
+.resume-preview-image {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 #goodreads-current-tile,
@@ -586,12 +649,6 @@ button {
 }
 
 #goodreads-current-tile {
-  width: var(--unit);
-  height: var(--unit);
-  min-width: var(--unit);
-  min-height: var(--unit);
-  max-width: var(--unit);
-  max-height: var(--unit);
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
@@ -750,58 +807,6 @@ button {
   letter-spacing: 0.05em;
 }
 
-.resume-header {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.resume-header-text {
-  margin: 0.9rem 0;
-  font-size: 2rem;
-  color: #ffffff;
-}
-
-.resume-preview-shell {
-  width: calc(100% - 1.1rem);
-  height: calc(100% - 4rem);
-  margin-bottom: 0;
-  background: #f3f3f3;
-  border-radius: 18px 18px 0 0;
-  overflow: hidden;
-  position: relative;
-}
-
-.resume-preview-frame {
-  width: 112%;
-  height: 112%;
-  border: 0;
-  pointer-events: none;
-  background: #ffffff;
-  margin-left: -6%;
-  margin-top: -3.5%;
-}
-
-.resume-download-overlay {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  width: 2.7rem;
-  height: 2.7rem;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: rgba(0, 0, 0, 0.7);
-  color: #ffffff;
-  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.25);
-}
-
-.resume-download-overlay i {
-  font-size: 1.2rem;
-}
-
 #spotify-artists-tile,
 #spotify-songs-list,
 #spotify-songs-tile {
@@ -810,39 +815,12 @@ button {
 }
 
 #spotify-artists-tile {
-  width: 95%;
-  height: 97%;
   padding: 5px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
   text-align: center;
-}
-
-.spotify-artists-header {
-  position: relative;
-  margin: 0;
-  margin-top: -5%;
-  padding: 0;
-  width: 100%;
-}
-
-#spotify-artists-header-text {
-  position: relative;
-  margin-left: -15%;
-  margin-bottom: 5%;
-}
-
-#spotify-artists-logo,
-#spotify-songs-list-logo {
-  position: absolute;
-  font-size: 30px;
-}
-
-#spotify-artists-logo {
-  top: 30%;
-  right: 3%;
 }
 
 .scroll-container {
@@ -876,7 +854,10 @@ button {
 }
 
 #spotify-artists-container {
-  width: 86%;
+  width: calc(100% - 2rem);
+  box-sizing: border-box;
+  padding-left: 0.65rem;
+  padding-right: 0.3rem;
   height: calc(100% - 3.6rem);
 }
 
@@ -936,8 +917,6 @@ button {
 }
 
 #spotify-songs-list {
-  width: 97%;
-  height: 98%;
   padding: 5px;
   display: flex;
   flex-direction: column;
@@ -946,21 +925,6 @@ button {
   text-align: center;
   position: relative;
   overflow: hidden;
-}
-
-.spotify-songs-header {
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-}
-
-#spotify-songs-list-logo {
-  top: 3%;
-  right: 5%;
 }
 
 #spotify-songs-table {
@@ -974,23 +938,53 @@ button {
   vertical-align: middle;
 }
 
-#spotify-songs-table td:nth-child(1) {
-  width: 50px;
+#spotify-songs-table {
+  table-layout: fixed;
 }
 
-#spotify-songs-table td:nth-child(2) {
+#spotify-songs-table .spotify-track-art {
+  width: 3.5rem;
+  padding-left: 0.75rem;
+  box-sizing: border-box;
+}
+
+#spotify-songs-table .spotify-track-details {
+  width: 52%;
+  text-align: left;
   font-size: 0.95rem;
 }
 
-#spotify-songs-table td:nth-child(3) {
+#spotify-songs-table .spotify-track-details a {
+  display: block;
+  text-align: left;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+#spotify-songs-table .spotify-row-played-at {
+  margin-top: 0.18rem;
   color: var(--spotify-tertiary-text-color);
-  font-weight: lighter;
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+#spotify-songs-table .spotify-track-artist {
+  width: 40%;
+  padding-left: 0.35rem;
+  color: var(--spotify-tertiary-text-color);
+  font-weight: 400;
   font-size: 0.9rem;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 #spotify-songs-table td img {
+  display: block;
   border-radius: 15%;
-  width: 75%;
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
 }
 
 #spotify-songs-tile {
@@ -1031,11 +1025,7 @@ button {
 .spotify-track-link {
   display: block;
   width: 100%;
-  position: absolute;
-  left: 0;
-  right: 0;
-   top: 56%;
-  transform: translateY(-50%);
+  margin: auto 0;
 }
 
 #spotify-album-art {
@@ -1055,7 +1045,7 @@ button {
   align-items: flex-start;
   height: 100%;
   min-width: 0;
-  padding-right: 54px;
+  padding-right: 0;
   box-sizing: border-box;
 }
 
@@ -1086,6 +1076,11 @@ button {
 }
 
 .spotify-song-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--spotify-song-text);
   font-size: 1.28em;
@@ -1097,6 +1092,13 @@ button {
   color: var(--spotify-tertiary-text-color);
   font-size: 1.02em;
   line-height: 1.05;
+}
+
+.spotify-played-at {
+  font-variant-numeric: tabular-nums;
+  color: var(--spotify-song-text);
+  font-size: .76em;
+  line-height: 1.2;
 }
 
 .spotify-songs-right-bottom {
@@ -1535,6 +1537,10 @@ button {
   padding: 0;
 }
 
+.news-header h3 {
+  margin-block: 0.7rem;
+}
+
 .news-scroll-container {
   width: 97%;
   height: 98.5%;
@@ -1595,4 +1601,243 @@ button {
   letter-spacing: 0.03em;
   color: var(--secondary-text-color);
   margin-top: 0.25rem;
+}
+
+/* Keep Spotify tile content clear of rounded edges and give titles room to wrap. */
+#spotify-artists-tile {
+  box-sizing: border-box;
+  padding: 0.75rem 0.9rem;
+}
+
+#spotify-artists-container {
+  width: 100%;
+  padding: 0 0.15rem;
+  overflow-x: hidden;
+}
+
+#spotify-artists-table td:first-child {
+  width: 68px;
+  flex-basis: 68px;
+}
+
+#spotify-songs-list {
+  box-sizing: border-box;
+  padding: 0.65rem 0.9rem;
+}
+
+#spotify-songs-table .spotify-track-art {
+  width: 3.7rem;
+  padding-left: 0;
+}
+
+#spotify-songs-table .spotify-track-details {
+  width: 60%;
+  padding-left: 0.25rem;
+}
+
+#spotify-songs-table .spotify-track-artist {
+  width: 32%;
+  padding-left: 0.55rem;
+}
+
+#spotify-songs-table .spotify-row-played-at {
+  font-size: 0.68rem;
+}
+
+/* Align both Spotify marks to the same inset from their tile's top-right corner. */
+#spotify-artists-tile,
+#spotify-songs-list {
+  overflow: hidden;
+}
+
+#spotify-artists-tile,
+#spotify-songs-list {
+  padding: 0.65rem 0.7rem 0.8rem;
+}
+
+.spotify-list-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .3rem;
+  width: 100%;
+  flex: none;
+  margin-bottom: .5rem;
+}
+
+.spotify-list-header h3 {
+  margin: 0;
+  text-align: left;
+  line-height: 1.12;
+}
+
+#spotify-songs-list .spotify-list-header {
+  grid-template-columns: 1.6rem minmax(0, 1fr) 1.6rem;
+}
+
+#spotify-songs-header-text {
+  grid-column: 2;
+  text-align: center;
+}
+
+.spotify-list-header .fa-spotify {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+#spotify-artists-container {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 0 0.1rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+#spotify-artists-table {
+  border-spacing: 0 0.55rem;
+}
+
+#spotify-artists-table tr {
+  margin: 0;
+}
+
+#spotify-artists-table td:first-child {
+  width: 66px;
+  flex: 0 0 66px;
+  padding: 0.15rem 0;
+}
+
+#spotify-artists-table td img {
+  display: block;
+  width: 60px;
+  height: 60px;
+  border-radius: 15%;
+  object-fit: cover;
+}
+
+#spotify-artists-table td:last-child {
+  min-width: 0;
+  padding-left: 0.45rem;
+}
+
+#spotify-songs-list .scroll-container {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+#spotify-songs-table .spotify-track-art {
+  width: 3.25rem;
+  padding: 0.25rem 0 0.25rem 0.1rem;
+}
+
+#spotify-songs-table .spotify-track-details {
+  width: 62%;
+  padding-left: 0.15rem;
+}
+
+#spotify-songs-table .spotify-track-artist {
+  width: 30%;
+  padding-left: 0.25rem;
+}
+
+#spotify-artists-container {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+  overflow-x: clip;
+}
+
+#spotify-artists-table td:first-child {
+  width: 74px;
+  flex: 0 0 74px;
+}
+
+#spotify-artists-table td img {
+  width: 52px;
+  height: 52px;
+}
+
+#spotify-artists-table td:last-child {
+  padding-left: 0.2rem;
+}
+
+/* Keep the artist table within its scroll viewport instead of centering it past the edge. */
+#spotify-artists-container {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#spotify-artists-table {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  table-layout: fixed;
+  border-spacing: 0 0.55rem;
+}
+
+#spotify-artists-table tbody {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#spotify-artists-table tr {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#spotify-artists-table td:first-child {
+  width: 56px;
+  flex: 0 0 56px;
+  padding: 0.15rem 0 0.15rem 0.15rem;
+  box-sizing: border-box;
+}
+
+#spotify-artists-table td img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 15%;
+}
+
+/* Use the available tile width for the song title and keep rows in the scroll area. */
+#spotify-songs-list .scroll-container {
+  display: block;
+  box-sizing: border-box;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#spotify-songs-table {
+  display: table;
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  box-sizing: border-box;
+}
+
+#spotify-songs-table .spotify-track-art {
+  width: 3.15rem;
+  padding-left: 0;
+}
+
+#spotify-songs-table .spotify-track-details {
+  width: 64%;
+  padding-left: 0.1rem;
+}
+
+#spotify-songs-table .spotify-track-artist {
+  width: 30%;
+  padding-left: 0.2rem;
 }
