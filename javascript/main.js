@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateStravaActivityTile(activity);
   });
 
-  loadTiles(["discogs-tile", "discogs-tile-tall"], async () => {
+  loadTiles(["discogs-tile-tall"], async () => {
     const path = "/api/discogs/collection?limit=100";
     const local = ["localhost", "127.0.0.1"].includes(location.hostname);
     const releases = local && window.ASAFOS_BACKEND_URL == null
@@ -118,32 +118,27 @@ document.addEventListener("DOMContentLoaded", () => {
     })).sort((a, b) => artistCollator.compare(
       a.artist.replace(/^the\s+/i, ""), b.artist.replace(/^the\s+/i, "")
     ) || artistCollator.compare(a.title, b.title));
-    [
-      ["discogs-tile", "discogs-list"],
-      ["discogs-tile-tall", "discogs-list-tall"]
-    ].forEach(([tileId, listId]) => {
-      document.getElementById(tileId).hidden = false;
-      const list = document.getElementById(listId);
-      list.replaceChildren(...sortedReleases.map(release => {
-        const item = document.createElement("a");
-        item.className = "discogs-item";
-        item.href = release.url;
-        item.target = "_blank";
-        item.rel = "noreferrer";
-        const image = new Image();
-        image.src = release.cover;
-        image.alt = "";
-        const details = document.createElement("span");
-        const title = document.createElement("strong");
-        title.textContent = release.title;
-        const artist = document.createElement("small");
-        artist.textContent = [release.artist, release.year].filter(Boolean).join(" · ");
-        details.append(title, artist);
-        item.append(image, details);
-        return item;
-      }));
-      initializeAutoScroll(listId, 0.2);
-    });
+    document.getElementById("discogs-tile-tall").hidden = false;
+    const list = document.getElementById("discogs-list-tall");
+    list.replaceChildren(...sortedReleases.map(release => {
+      const item = document.createElement("a");
+      item.className = "discogs-item";
+      item.href = release.url;
+      item.target = "_blank";
+      item.rel = "noreferrer";
+      const image = new Image();
+      image.src = release.cover;
+      image.alt = "";
+      const details = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = release.title;
+      const artist = document.createElement("small");
+      artist.textContent = [release.artist, release.year].filter(Boolean).join(" · ");
+      details.append(title, artist);
+      item.append(image, details);
+      return item;
+    }));
+    initializeAutoScroll("discogs-list-tall", 0.2);
   });
 
   updateGitHubCard();
