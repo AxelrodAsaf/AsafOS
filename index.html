@@ -88,6 +88,12 @@
           </a>
         </div>
 
+        <div class="tile social" id="linkedin-tile">
+          <a target="_blank" rel="noreferrer" href="https://www.linkedin.com/in/asaf-axelrod-9353b1ba" class="tile-link-focus social-logo-link">
+            <i class="fa-brands fa-linkedin-in" id="linkedin-pic"></i>
+          </a>
+        </div>
+
         <div class="tile" id="github-tile">
           <div class="github-chart-shell" aria-hidden="true">
             <svg
@@ -122,10 +128,43 @@
           </div>
         </div>
 
-        <div class="tile social" id="linkedin-tile">
-          <a target="_blank" rel="noreferrer" href="https://www.linkedin.com/in/asaf-axelrod-9353b1ba" class="tile-link-focus social-logo-link">
-            <i class="fa-brands fa-linkedin-in" id="linkedin-pic"></i>
-          </a>
+        <div class="tile large-tile gallery-tile">
+          <div class="carousel-container">
+            <div class="carousel">
+              <div class="img-container">
+                <img class="img" src="./assets/Asaf1.png" alt="Picture 1" />
+              </div>
+              <div class="img-container">
+                <img class="img" src="./assets/Asaf2.png" alt="Picture 2" />
+              </div>
+              <div class="img-container">
+                <img class="img" src="./assets/Asaf3.png" alt="Picture 3" />
+              </div>
+              <div class="img-container">
+                <img class="img" src="./assets/Asaf4.png" alt="Picture 4" />
+              </div>
+              <div class="img-container">
+                <img class="img" src="./assets/Asaf5.png" alt="Picture 5" />
+              </div>
+              <div class="img-container">
+                <img class="img" src="./assets/Asaf6.png" alt="Picture 6" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tile long-tile map-tile" id="map-seattle-tile" aria-busy="true">
+          <div class="map-frame">
+            <div class="map-canvas" id="map-seattle"></div>
+            <div class="map-label"><strong>Bellevue</strong></div>
+          </div>
+        </div>
+
+        <div class="tile long-tile map-tile" id="map-herzliya-tile" aria-busy="true">
+          <div class="map-frame">
+            <div class="map-canvas" id="map-herzliya"></div>
+            <div class="map-label"><strong>Herzliya</strong></div>
+          </div>
         </div>
 
         <div class="tile" id="goodreads-current-tile" aria-busy="true">
@@ -153,68 +192,14 @@
           </div>
         </div>
 
-        <div class="tile large-tile gallery-tile">
-          <div class="carousel-container">
-            <div class="carousel">
-              <div class="img-container">
-                <img class="img" src="./assets/Asaf1.png" alt="Picture 1" />
-              </div>
-              <div class="img-container">
-                <img class="img" src="./assets/Asaf2.png" alt="Picture 2" />
-              </div>
-              <div class="img-container">
-                <img class="img" src="./assets/Asaf3.png" alt="Picture 3" />
-              </div>
-              <div class="img-container">
-                <img class="img" src="./assets/Asaf4.png" alt="Picture 4" />
-              </div>
-              <div class="img-container">
-                <img class="img" src="./assets/Asaf5.png" alt="Picture 5" />
-              </div>
-              <div class="img-container">
-                <img class="img" src="./assets/Asaf6.png" alt="Picture 6" />
-              </div>
-            </div>
+        <div class="tile large-tile" id="goodreads-ratings-tile" aria-busy="true">
+          <div class="goodreads-ratings-header">
+            <h3>Recent Goodreads Ratings</h3>
           </div>
-        </div>
-
-        <div class="spotify-tile tile long-tile" id="spotify-songs-tile" aria-busy="true">
-          <a target="_blank" rel="noreferrer" href="https://www.spotify.com/" class="tile-link-focus spotify-art-link" id="spotify-art-link">
-            <img id="spotify-album-art" src="./assets/SPOTIFY.png" alt="Album Cover" />
-          </a>
-          <div class="spotify-songs-right">
-            <div class="spotify-songs-right-top">
-              <div class="spotify-lastplayed-container">
-                <div class="spotify-animation" style="display: flex; flex-direction: row; align-items: center;">
-                  <div class="spotify-animation-dot" id="spotify1"></div>
-                  <div class="spotify-animation-dot" id="spotify2"></div>
-                  <div class="spotify-animation-dot" id="spotify3"></div>
-                </div>
-                <h5 class="spotify-lastplayed-text">Last Played</h5>
-              </div>
-              <a target="_blank" rel="noreferrer" href="https://www.spotify.com/" class="tile-link-focus spotify-logo-link" id="spotify-logo-link">
-                <i class="fa-brands fa-spotify" id="spotify-songs-logo"></i>
-              </a>
-            </div>
-            <a target="_blank" rel="noreferrer" href="https://www.spotify.com/" class="tile-link-focus spotify-track-link" id="spotify-track-link">
-              <div class="spotify-songs-right-bottom">
-                <h4 class="spotify-song-title">Wet Dreamz</h4>
-                <h5 class="spotify-song-artist">J. Cole</h5>
-              </div>
-            </a>
-          </div>
-        </div>
-
-        <div class="tile long-tile map-tile" id="map-seattle-tile" aria-busy="true">
-          <div class="map-frame">
-            <div class="map-canvas" id="map-seattle"></div>
-            <div class="map-label"><strong>Bellevue</strong></div>
-          </div>
-        </div>
-        <div class="tile long-tile map-tile" id="map-herzliya-tile" aria-busy="true">
-          <div class="map-frame">
-            <div class="map-canvas" id="map-herzliya"></div>
-            <div class="map-label"><strong>Herzliya</strong></div>
+          <div class="goodreads-ratings-scroll" id="goodreads-ratings-scroll-container">
+            <table id="goodreads-ratings-table">
+              <tbody></tbody>
+            </table>
           </div>
         </div>
 
@@ -301,6 +286,33 @@
           </div>
         </div>
 
+        <div class="spotify-tile tile long-tile" id="spotify-songs-tile" aria-busy="true">
+          <a target="_blank" rel="noreferrer" href="https://www.spotify.com/" class="tile-link-focus spotify-art-link" id="spotify-art-link">
+            <img id="spotify-album-art" src="./assets/SPOTIFY.png" alt="Album Cover" />
+          </a>
+          <div class="spotify-songs-right">
+            <div class="spotify-songs-right-top">
+              <div class="spotify-lastplayed-container">
+                <div class="spotify-animation" style="display: flex; flex-direction: row; align-items: center;">
+                  <div class="spotify-animation-dot" id="spotify1"></div>
+                  <div class="spotify-animation-dot" id="spotify2"></div>
+                  <div class="spotify-animation-dot" id="spotify3"></div>
+                </div>
+                <h5 class="spotify-lastplayed-text">Last Played</h5>
+              </div>
+              <a target="_blank" rel="noreferrer" href="https://www.spotify.com/" class="tile-link-focus spotify-logo-link" id="spotify-logo-link">
+                <i class="fa-brands fa-spotify" id="spotify-songs-logo"></i>
+              </a>
+            </div>
+            <a target="_blank" rel="noreferrer" href="https://www.spotify.com/" class="tile-link-focus spotify-track-link" id="spotify-track-link">
+              <div class="spotify-songs-right-bottom">
+                <h4 class="spotify-song-title">Wet Dreamz</h4>
+                <h5 class="spotify-song-artist">J. Cole</h5>
+              </div>
+            </a>
+          </div>
+        </div>
+
         <div id="spotify-songs-list" class="spotify-tile tile large-tile" aria-busy="true">
           <div class="spotify-list-header">
             <h3 id="spotify-songs-header-text">Recently Played Songs</h3>
@@ -308,17 +320,6 @@
           </div>
           <div class="scroll-container" id="spotify-songs-scroll-container">
             <table id="spotify-songs-table">
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="tile large-tile" id="goodreads-ratings-tile" aria-busy="true">
-          <div class="goodreads-ratings-header">
-            <h3>Recent Goodreads Ratings</h3>
-          </div>
-          <div class="goodreads-ratings-scroll" id="goodreads-ratings-scroll-container">
-            <table id="goodreads-ratings-table">
               <tbody></tbody>
             </table>
           </div>
@@ -336,18 +337,6 @@
           </div>
         </div>
 
-        <div class="tile social" id="facebook-tile">
-          <a target="_blank" rel="noreferrer" href="https://www.facebook.com/axelrodasaf" class="tile-link-focus social-logo-link">
-            <i class="fa-brands fa-facebook-f" id="facebook-pic"></i>
-          </a>
-        </div>
-
-        <div class="tile social" id="instagram-tile">
-          <a target="_blank" rel="noreferrer" href="https://www.instagram.com/asafaxelrod" class="tile-link-focus social-logo-link">
-            <i class="fa-brands fa-instagram" id="instagram-pic"></i>
-          </a>
-        </div>
-
         <div class="tile" id="galgalatz">
           <h1>גלגל"צ</h1>
           <button type="button" class="tile-link-focus glglz-button" id="galgalatz-toggle-button" aria-label="Play or pause Galgalatz">
@@ -355,6 +344,7 @@
             <i class="fa-solid fa-circle-pause glglz-toggle" id="glglz-pause-icon" style="display: none"></i>
           </button>
         </div>
+
         <audio
           id="audio-player"
           src="https://glzwizzlv.bynetcdn.com/glglz_mp3?awCollectionId=misc&awEpisodeId=glglz"
@@ -369,6 +359,18 @@
               <tbody id="news-table-body"></tbody>
             </table>
           </div>
+        </div>
+
+        <div class="tile social" id="facebook-tile">
+          <a target="_blank" rel="noreferrer" href="https://www.facebook.com/axelrodasaf" class="tile-link-focus social-logo-link">
+            <i class="fa-brands fa-facebook-f" id="facebook-pic"></i>
+          </a>
+        </div>
+
+        <div class="tile social" id="instagram-tile">
+          <a target="_blank" rel="noreferrer" href="https://www.instagram.com/asafaxelrod" class="tile-link-focus social-logo-link">
+            <i class="fa-brands fa-instagram" id="instagram-pic"></i>
+          </a>
         </div>
       </div>
     </main>
