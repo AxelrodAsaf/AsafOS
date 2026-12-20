@@ -85,7 +85,9 @@ document.addEventListener("DOMContentLoaded", () => {
   loadTiles(["goodreads-ratings-tile"], async () => {
     const books = await fetchGoodreadsWidgets("read");
     updateGoodreadsRatedBooks(books?.ratedBooks);
-    initializeAutoScroll("goodreads-ratings-scroll-container", 0.24);
+    if ((books?.ratedBooks?.length ?? 0) > 5) {
+      initializeAutoScroll("goodreads-ratings-scroll-container", 0.24);
+    }
   });
 
   loadTiles(["strava-tile"], async () => {
@@ -100,6 +102,32 @@ document.addEventListener("DOMContentLoaded", () => {
   loadTiles(["strava-activity-tile"], async () => {
     const activity = await fetchBackend("Strava latest activity", "/api/strava/latest-non-run");
     updateStravaActivityTile(activity);
+  });
+
+  loadTiles(["discogs-tile"], async () => {
+    const releases = await fetchBackend("Discogs collection", "/api/discogs/collection?limit=8");
+    if (!Array.isArray(releases) || releases.length === 0) throw new Error("No Discogs releases were returned.");
+    document.getElementById("discogs-tile").hidden = false;
+    const list = document.getElementById("discogs-list");
+    list.replaceChildren(...releases.map(release => {
+      const item = document.createElement("a");
+      item.className = "discogs-item";
+      item.href = release.url;
+      item.target = "_blank";
+      item.rel = "noreferrer";
+      const image = new Image();
+      image.src = release.cover;
+      image.alt = "";
+      const details = document.createElement("span");
+      const title = document.createElement("strong");
+      title.textContent = release.title;
+      const artist = document.createElement("small");
+      artist.textContent = [release.artist, release.year].filter(Boolean).join(" · ");
+      details.append(title, artist);
+      item.append(image, details);
+      return item;
+    }));
+    initializeAutoScroll("discogs-list", 0.2);
   });
 
   updateGitHubCard();

@@ -1841,3 +1841,30 @@ button {
   width: 30%;
   padding-left: 0.2rem;
 }
+
+.discogs-tile {
+  box-sizing: border-box;
+  padding: .7rem;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  background: linear-gradient(145deg, #fff, #ece7dc);
+  color: #171717;
+}
+.dark .discogs-tile { background: linear-gradient(145deg, #262421, #131313); color: #f7f3eb; }
+.discogs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2rem;
+  margin: 0 0 .5rem;
+  font-size: 1rem;
+  font-weight: 750;
+}
+.discogs-mark { color: #f44336; font-weight: 900; font-size: 1.5rem; }
+.discogs-list { overflow: auto; min-height: 0; display: grid; gap: .45rem; }
+.discogs-item { display: grid; grid-template-columns: 2.5rem minmax(0,1fr); align-items: center; gap: .55rem; color: inherit; }
+.discogs-item img { width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: .2rem; }
+.discogs-item strong,.discogs-item small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.discogs-item strong { font-size: .78rem; }
+.discogs-item small { margin-top: .15rem; font-size: .65rem; opacity: .72; }
