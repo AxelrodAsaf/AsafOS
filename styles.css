@@ -326,7 +326,7 @@ button {
   transform: none !important;
 }
 
-#introduction {
+.intro-tile {
   box-sizing: border-box;
   flex-direction: column;
   align-items: stretch;
@@ -337,7 +337,7 @@ button {
   container-type: inline-size;
 }
 
-#introduction h1, .profile-card h2 {
+.intro-tile :is(h1, h2), .profile-card h2 {
   width: fit-content;
   max-width: 100%;
   background-image: var(--title-gradient);
@@ -350,7 +350,8 @@ button {
   letter-spacing: -.025em;
 }
 
-#introduction h1 { font-size: clamp(1.5rem, 9cqi, 1.8rem); }
+.intro-tile :is(h1, h2) { font-size: clamp(1.5rem, 9cqi, 1.8rem); }
+#personal-interests h2 { font-size: clamp(1.25rem, 7.2cqi, 1.5rem); }
 
 .intro-copy {
   display: grid;
@@ -401,7 +402,7 @@ button {
 
 @media (max-width: 355px) {
   :root { --unit: calc((100vw - 2rem) / 2); --grid-gap: .65rem; }
-  #introduction { gap: .45rem; padding: .8rem; }
+  .intro-tile { gap: .45rem; padding: .8rem; }
   .profile-card > a { padding: .65rem; font-size: .94rem; }
 }
 
@@ -1844,7 +1845,7 @@ button {
 
 .discogs-tile {
   box-sizing: border-box;
-  padding: .7rem;
+  padding: 0.65rem 0.7rem 0.8rem;
   flex-direction: column;
   justify-content: flex-start;
   align-items: stretch;
@@ -1853,18 +1854,53 @@ button {
 }
 .dark .discogs-tile { background: linear-gradient(145deg, #262421, #131313); color: #f7f3eb; }
 .discogs-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 3rem;
   align-items: center;
-  justify-content: space-between;
+  gap: .3rem;
+  width: 100%;
+  flex: none;
   min-height: 2rem;
   margin: 0 0 .5rem;
-  font-size: 1rem;
+  font-size: 1.35rem;
+  line-height: 1.12;
   font-weight: 750;
 }
-.discogs-mark { color: #f44336; font-weight: 900; font-size: 1.5rem; }
-.discogs-list { overflow: auto; min-height: 0; display: grid; gap: .45rem; }
+.discogs-header > span { grid-column: 2; text-align: center; }
+.discogs-mark { grid-column: 3; justify-self: end; display: block; width: 3rem; height: auto; max-height: 1.5rem; object-fit: contain; }
+.discogs-tile.tall-tile .discogs-header { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+.discogs-tile.tall-tile .discogs-header > span { grid-column: 1; font-size: 1rem; }
+.discogs-tile.tall-tile .discogs-mark { grid-column: 2; width: 2.5rem; }
+.dark .discogs-mark { filter: invert(1); }
+.discogs-list {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: .45rem;
+  scrollbar-color: transparent transparent;
+  scrollbar-width: none;
+}
+.discogs-list::-webkit-scrollbar { width: 0; }
+.discogs-tile:hover .discogs-list {
+  scrollbar-color: currentColor transparent;
+  scrollbar-width: thin;
+}
+.discogs-tile:hover .discogs-list::-webkit-scrollbar { width: 10px; }
+.discogs-tile:hover .discogs-list::-webkit-scrollbar-thumb {
+  background-color: currentColor;
+  border-radius: 10px;
+}
 .discogs-item { display: grid; grid-template-columns: 2.5rem minmax(0,1fr); align-items: center; gap: .55rem; color: inherit; }
 .discogs-item img { width: 2.5rem; height: 2.5rem; object-fit: cover; border-radius: .2rem; }
 .discogs-item strong,.discogs-item small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .discogs-item strong { font-size: .78rem; }
+.discogs-tile.tall-tile .discogs-item strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+}
 .discogs-item small { margin-top: .15rem; font-size: .65rem; opacity: .72; }

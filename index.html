@@ -58,7 +58,7 @@
 
     <main>
       <div class="grid" id="grid">
-        <div class="tile large-tile" id="introduction">
+        <div class="tile large-tile intro-tile" id="introduction">
           <h1>Asaf Axelrod</h1>
           <div class="intro-copy">
             <p>After serving two years and eight months as a tank commander in the Israeli Defense Forces, I studied full-stack web development.</p>
@@ -192,17 +192,6 @@
           </div>
         </div>
 
-        <div class="tile large-tile" id="goodreads-ratings-tile" aria-busy="true">
-          <div class="goodreads-ratings-header">
-            <h3>Recent Goodreads Ratings</h3>
-          </div>
-          <div class="goodreads-ratings-scroll" id="goodreads-ratings-scroll-container">
-            <table id="goodreads-ratings-table">
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-
         <div class="tile large-tile" id="strava-tile" aria-busy="true">
           <div class="strava-map" id="strava-map"></div>
           <a
@@ -228,6 +217,25 @@
               <span class="strava-stat-label">Pace</span>
               <span class="strava-stat-value" id="strava-pace">--</span>
             </div>
+          </div>
+        </div>
+
+        <div class="tile large-tile intro-tile" id="personal-interests">
+          <h2>Outside of my studies</h2>
+          <div class="intro-copy">
+            <p>I enjoy running, collecting vinyl records, listening to music, reading, and following the Seattle Seahawks. I’m naturally curious, enjoy exploring new technologies, and love finding ways to turn everyday ideas into personal projects.</p>
+            <p>I also have an interest in travel, geography, aviation, and discovering how things work. Away from my computer, I enjoy cooking, discovering new music, and challenging myself physically, with running being a consistent part of my routine.</p>
+          </div>
+        </div>
+
+        <div class="tile large-tile" id="goodreads-ratings-tile" aria-busy="true">
+          <div class="goodreads-ratings-header">
+            <h3>Recent Goodreads Ratings</h3>
+          </div>
+          <div class="goodreads-ratings-scroll" id="goodreads-ratings-scroll-container">
+            <table id="goodreads-ratings-table">
+              <tbody></tbody>
+            </table>
           </div>
         </div>
 
@@ -313,6 +321,22 @@
           </div>
         </div>
 
+        <div class="tile large-tile discogs-tile" id="discogs-tile" aria-busy="true">
+          <a class="discogs-header" href="https://www.discogs.com/user/AxelrodAsaf/collection" target="_blank" rel="noreferrer">
+            <span>My Vinyl Collection</span>
+            <img class="discogs-mark" src="https://content.discogs.com/media/Discogs-logo-simplified-black.png" alt="" aria-hidden="true">
+          </a>
+          <div class="discogs-list" id="discogs-list"></div>
+        </div>
+
+        <div class="tile tall-tile discogs-tile" id="discogs-tile-tall" aria-busy="true">
+          <a class="discogs-header" href="https://www.discogs.com/user/AxelrodAsaf/collection" target="_blank" rel="noreferrer">
+            <span>My Vinyl Collection</span>
+            <img class="discogs-mark" src="https://content.discogs.com/media/Discogs-logo-simplified-black.png" alt="" aria-hidden="true">
+          </a>
+          <div class="discogs-list" id="discogs-list-tall"></div>
+        </div>
+
         <div id="spotify-songs-list" class="spotify-tile tile large-tile" aria-busy="true">
           <div class="spotify-list-header">
             <h3 id="spotify-songs-header-text">Recently Played Songs</h3>
@@ -349,14 +373,6 @@
           id="audio-player"
           src="https://glzwizzlv.bynetcdn.com/glglz_mp3?awCollectionId=misc&awEpisodeId=glglz"
         ></audio>
-
-        <div class="tile large-tile discogs-tile" id="discogs-tile" aria-busy="true" hidden>
-          <a class="discogs-header" href="https://www.discogs.com/user/AxelrodAsaf/collection" target="_blank" rel="noreferrer">
-            <span>My Discogs Collection</span>
-            <span class="discogs-mark" aria-hidden="true">D</span>
-          </a>
-          <div class="discogs-list" id="discogs-list"></div>
-        </div>
 
         <div id="news-list" class="news-tile tile long-tile" aria-busy="true">
           <div class="news-header">

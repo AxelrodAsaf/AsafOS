@@ -1,5 +1,5 @@
 import { defaultResumePdfUrl } from "./config.js";
-import { fetchBackend, fetchGoodreadsWidgets } from "./services/api.js";
+import { fetchApi, fetchBackend, fetchGoodreadsWidgets } from "./services/api.js";
 import { initializeAdmin } from "./features/admin.js";
 import { initializeTileReflow } from "./layout/reflow.js";
 import { updateGitHubCard } from "./features/github.js";
@@ -104,30 +104,46 @@ document.addEventListener("DOMContentLoaded", () => {
     updateStravaActivityTile(activity);
   });
 
-  loadTiles(["discogs-tile"], async () => {
-    const releases = await fetchBackend("Discogs collection", "/api/discogs/collection?limit=8");
+  loadTiles(["discogs-tile", "discogs-tile-tall"], async () => {
+    const path = "/api/discogs/collection?limit=100";
+    const local = ["localhost", "127.0.0.1"].includes(location.hostname);
+    const releases = local && window.ASAFOS_BACKEND_URL == null
+      ? await fetchApi("Discogs collection", "http://127.0.0.1:3002" + path)
+      : await fetchBackend("Discogs collection", path);
     if (!Array.isArray(releases) || releases.length === 0) throw new Error("No Discogs releases were returned.");
-    document.getElementById("discogs-tile").hidden = false;
-    const list = document.getElementById("discogs-list");
-    list.replaceChildren(...releases.map(release => {
-      const item = document.createElement("a");
-      item.className = "discogs-item";
-      item.href = release.url;
-      item.target = "_blank";
-      item.rel = "noreferrer";
-      const image = new Image();
-      image.src = release.cover;
-      image.alt = "";
-      const details = document.createElement("span");
-      const title = document.createElement("strong");
-      title.textContent = release.title;
-      const artist = document.createElement("small");
-      artist.textContent = [release.artist, release.year].filter(Boolean).join(" · ");
-      details.append(title, artist);
-      item.append(image, details);
-      return item;
-    }));
-    initializeAutoScroll("discogs-list", 0.2);
+    const artistCollator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+    const sortedReleases = releases.map(release => ({
+      ...release,
+      artist: (release.artist ?? "").replace(/\s+\(\d+\)(?=,|$)/g, "")
+    })).sort((a, b) => artistCollator.compare(
+      a.artist.replace(/^the\s+/i, ""), b.artist.replace(/^the\s+/i, "")
+    ) || artistCollator.compare(a.title, b.title));
+    [
+      ["discogs-tile", "discogs-list"],
+      ["discogs-tile-tall", "discogs-list-tall"]
+    ].forEach(([tileId, listId]) => {
+      document.getElementById(tileId).hidden = false;
+      const list = document.getElementById(listId);
+      list.replaceChildren(...sortedReleases.map(release => {
+        const item = document.createElement("a");
+        item.className = "discogs-item";
+        item.href = release.url;
+        item.target = "_blank";
+        item.rel = "noreferrer";
+        const image = new Image();
+        image.src = release.cover;
+        image.alt = "";
+        const details = document.createElement("span");
+        const title = document.createElement("strong");
+        title.textContent = release.title;
+        const artist = document.createElement("small");
+        artist.textContent = [release.artist, release.year].filter(Boolean).join(" · ");
+        details.append(title, artist);
+        item.append(image, details);
+        return item;
+      }));
+      initializeAutoScroll(listId, 0.2);
+    });
   });
 
   updateGitHubCard();
